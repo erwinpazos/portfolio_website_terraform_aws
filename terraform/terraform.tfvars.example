@@ -1,0 +1,10 @@
+# terraform/terraform.tfvars.example
+# Copy this file to terraform.tfvars and customize the values
+# DO NOT COMMIT terraform.tfvars to version control
+
+aws_region  = "eu-west-3"
+bucket_name = "my-portfolio-unique-name-2024"  # CHANGE to a globally unique name
+environment = "production"
+
+# If you have a custom domain:
+# domain_name = "yourdomain.com"

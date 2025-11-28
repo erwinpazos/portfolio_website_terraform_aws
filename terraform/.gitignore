@@ -1,0 +1,21 @@
+# terraform/.gitignore
+
+# Fichiers d'état Terraform
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Répertoire Terraform
+.terraform/
+.terraform.lock.hcl
+
+# Variables sensibles
+terraform.tfvars
+*.auto.tfvars
+
+# Logs
+*.log
+crash.log
+
+# Plans
+*.tfplan
