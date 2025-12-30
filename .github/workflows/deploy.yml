@@ -1,64 +1,49 @@
-name: Deploy Portfolio to AWS
+name: CI/CD Portfolio Deployment
 
 on:
   push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
+    branches: [ main ] # Ensure this matches your branch in the IAM Role
+
+permissions:
+  id-token: write # Mandatory for OIDC authentication
+  contents: read
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - name: Checkout Code
+        uses: actions/checkout@v4
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '18'
-        cache: 'npm'
+      - name: Configure AWS Credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          # Use the secret you created in GitHub
+          role-to-assume: ${{ secrets.AWS_PORTFOLIO_ARN }}
+          aws-region: eu-west-3
 
-    - name: Install dependencies
-      run: npm ci
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
 
-    - name: Build website
-      run: npm run build
+      - name: Terraform Init & Apply
+        working-directory: ./terraform
+        run: |
+          terraform init
+          terraform apply -auto-approve
 
-    - name: Configure AWS credentials
-      uses: aws-actions/configure-aws-credentials@v4
-      with:
-        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-        aws-region: eu-west-3
+      - name: Install & Build React App
+        run: |
+          npm install
+          npm run build
 
-    - name: Setup Terraform
-      uses: hashicorp/setup-terraform@v3
-      with:
-        terraform_version: 1.5.0
+      - name: Deploy to S3
+        run: |
+          # Dynamically get the bucket name from Terraform outputs
+          BUCKET_NAME=$(terraform -chdir=terraform output -raw s3_bucket_name)
+          aws s3 sync build/ s3://$BUCKET_NAME --delete
 
-    - name: Terraform Init
-      run: terraform init
-      working-directory: ./terraform
-
-    - name: Terraform Plan
-      run: terraform plan
-      working-directory: ./terraform
-
-    - name: Terraform Apply
-      if: github.ref == 'refs/heads/main'
-      run: terraform apply -auto-approve
-      working-directory: ./terraform
-
-    - name: Deploy to S3
-      if: github.ref == 'refs/heads/main'
-      run: |
-        BUCKET_NAME=$(terraform -chdir=terraform output -raw s3_bucket_name)
-        aws s3 sync build/ s3://$BUCKET_NAME --delete
-
-    - name: Invalidate CloudFront
-      if: github.ref == 'refs/heads/main'
-      run: |
-        DISTRIBUTION_ID=$(terraform -chdir=terraform output -raw cloudfront_distribution_id)
-        aws cloudfront create-invalidation --distribution-id $DISTRIBUTION_ID --paths "/*"
+      - name: Invalidate CloudFront Cache
+        run: |
+          # Clear cache so changes appear immediately
+          DIST_ID=$(terraform -chdir=terraform output -raw cloudfront_distribution_id)
+          aws cloudfront create-invalidation --distribution-id $DIST_ID --paths "/*"

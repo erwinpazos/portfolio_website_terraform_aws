@@ -1,25 +1,17 @@
-# terraform/variables.tf
-
 variable "aws_region" {
-  description = "AWS region to deploy the infrastructure"
+  description = "The AWS region to deploy resources"
   type        = string
-  default     = "eu-west-3"  # Paris
+  default     = "eu-west-3"
+}
+
+variable "project_name" {
+  description = "Name of the project"
+  type        = string
+  default     = "your-name-portfolio-website-bucket"
 }
 
 variable "bucket_name" {
-  description = "Unique S3 bucket name (must be globally unique)"
+  description = "The name of the S3 bucket for the website"
   type        = string
-  # Example: "my-portfolio-2024-username"
-}
-
-variable "domain_name" {
-  description = "Custom domain name (optional)"
-  type        = string
-  default     = ""
-}
-
-variable "environment" {
-  description = "Deployment environment"
-  type        = string
-  default     = "production"
+  default     = "your-name-portfolio-website-bucket"
 }
