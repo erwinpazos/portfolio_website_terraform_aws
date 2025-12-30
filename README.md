@@ -58,7 +58,7 @@ This project uses **Continuous Deployment (CD)**. You don't need to manually upl
 3. **Infrastructure Check**: Terraform automatically ensures the AWS infrastructure (S3, CloudFront) is up-to-date.
 4. **Cloud Sync**: The build artifacts are synced to S3, and the CloudFront cache is invalidated to serve the latest version globally.
 
-### 🔗 Accessing your site
+### Accessing your site
 Once the deployment is finished, you can find your public URL:
 - In the **GitHub Actions** logs, under the **Terraform Init & Apply** step (look for the `website_url` output).
 - Or by checking your **CloudFront Distributions** in the AWS Console.
