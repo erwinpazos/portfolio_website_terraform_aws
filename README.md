@@ -1,9 +1,11 @@
 
-Portfolio Website
+Portfolio Website – Erwin Pazos
 
 Modern personal portfolio with a complete AWS infrastructure (IaC with Terraform) and CI/CD via GitHub Actions.
 
-[![Live Demo](https://img.shields.io/badge/Live-Demo-blue?style=for-the-badge)](https://d2931ca5p4v70m.cloudfront.net/)
+Software & AI Engineering Student | Cloud Development Engineer
+
+[![Live Demo](https://img.shields.io/badge/Live-Demo-blue?style=for-the-badge)](https://erwinpazos.com)
 [![Built with React](https://img.shields.io/badge/React-18.3-61DAFB?style=for-the-badge&logo=react)](https://reactjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
 [![AWS](https://img.shields.io/badge/AWS-Infrastructure-FF9900?style=for-the-badge&logo=amazon-aws)](https://aws.amazon.com/)
@@ -58,7 +60,7 @@ This project uses **Continuous Deployment (CD)**. You don't need to manually upl
 3. **Infrastructure Check**: Terraform automatically ensures the AWS infrastructure (S3, CloudFront) is up-to-date.
 4. **Cloud Sync**: The build artifacts are synced to S3, and the CloudFront cache is invalidated to serve the latest version globally.
 
-### Accessing your site
+### 🔗 Accessing your site
 Once the deployment is finished, you can find your public URL:
 - In the **GitHub Actions** logs, under the **Terraform Init & Apply** step (look for the `website_url` output).
 - Or by checking your **CloudFront Distributions** in the AWS Console.
@@ -227,6 +229,89 @@ In your repository: Settings > Secrets and variables > Actions
 - Create a new secret: `AWS_PORTFOLIO_ARN` with the ARN of the IAM role above
 
 ---
+
+Now your portfolio is ready for production but with cloudfront random domain. See next steps to add your own domain if you pocess one.
+
+### New IAM policies
+
+#### Route 53 Policy
+**Name:** `portfolio-website-route53-policy`  
+**Description:** Grants access to Route 53 for domain management
+```json
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "Route53Management",
+            "Effect": "Allow",
+            "Action": [
+                "route53:GetHostedZone",
+                "route53:CreateHostedZone",
+                "route53:DeleteHostedZone",
+                "route53:ListHostedZones",
+                "route53:ListHostedZonesByName",
+                "route53:ChangeResourceRecordSets",
+                "route53:ListResourceRecordSets",
+                "route53:GetChange",
+                "route53:ListTagsForResource"
+            ],
+            "Resource": "*"
+        }
+    ]
+}
+```
+
+#### ACM Certificate Policy
+
+**Name:** `portfolio-website-acm-policy`  
+**Description:** Grants access to ACM for SSL certificate management
+```json
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "ACMManagement",
+            "Effect": "Allow",
+            "Action": [
+                "acm:RequestCertificate",
+                "acm:DescribeCertificate",
+                "acm:ListCertificates",
+                "acm:DeleteCertificate",
+                "acm:GetCertificate",
+                "acm:ListTagsForCertificate"
+            ],
+            "Resource": "arn:aws:acm:us-east-1:*:certificate/*"
+        }
+    ]
+}
+```
+---
+Add those two policies to your portfolio-website-github-oidc-role IAM role.
+
+### Add your domain in terraform config
+
+Enter your own domain name in **variable.tf** under **"domain_name"**
+
+Then uncomment all the last part of **main.tf** for the AWS certifcate config
+
+Then push to github to start the CI/CD actions.
+
+### During the first deployement
+
+Terraform is going to create a new Route S3 for your domain.
+
+- Go to AWS Console > Route S3 > Hosted Zones
+- Find your domain and note the 4 names servers (NS)
+- Go to your domain provider panel (ex : Cloudflare, Infomaniake ...) > DNS gestion
+- Replace the DNS servers by the 4 AWS serveurs from your hosted zone (without the final ".")
+
+Once done, your github actions should succed within 10 min for terraform to validate the certificate.
+
+Tho DNS propagation can take more time, if the actions fails, rerun the job after some time, the certificate should be quickly validated.
+
+---
+
+Your portfolio website will then be accessible with https under your own domain.
 
 ## Author
 

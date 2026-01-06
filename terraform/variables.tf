@@ -15,3 +15,15 @@ variable "bucket_name" {
   type        = string
   default     = "your-name-portfolio-website-bucket"
 }
+
+variable "domain_name" {
+  description = "The domain name for the website (e.g., example.com)"
+  type        = string
+  default     = ""
+}
+
+variable "create_route53_zone" {
+  description = "Whether to create a new Route 53 hosted zone"
+  type        = bool
+  default     = true
+}
