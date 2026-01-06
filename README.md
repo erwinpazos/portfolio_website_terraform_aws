@@ -288,30 +288,40 @@ Now your portfolio is ready for production but with cloudfront random domain. Se
 ---
 Add those two policies to your portfolio-website-github-oidc-role IAM role.
 
-### Add your domain in terraform config
+### Configure Your Custom Domain
 
-Enter your own domain name in **variable.tf** under **"domain_name"**
+1. **Update Terraform Configuration**
+   - Open `terraform/variables.tf`
+   - Set your domain name in the `domain_name` variable
+   - Open `terraform/main.tf`
+   - Uncomment the AWS Certificate Manager (ACM) configuration section at the end of the file
 
-Then uncomment all the last part of **main.tf** for the AWS certifcate config
+2. **Deploy Changes**
+   - Push your changes to GitHub to trigger the CI/CD pipeline
 
-Then push to github to start the CI/CD actions.
+### First Deployment with Custom Domain
 
-### During the first deployement
+When Terraform runs for the first time, it will create a Route 53 hosted zone for your domain. You must then configure your domain registrar to use AWS name servers:
 
-Terraform is going to create a new Route S3 for your domain.
+1. **Get AWS Name Servers**
+   - Go to AWS Console → Route 53 → Hosted Zones
+   - Select your domain's hosted zone
+   - Note the 4 name servers (NS records)
 
-- Go to AWS Console > Route S3 > Hosted Zones
-- Find your domain and note the 4 names servers (NS)
-- Go to your domain provider panel (ex : Cloudflare, Infomaniake ...) > DNS gestion
-- Replace the DNS servers by the 4 AWS serveurs from your hosted zone (without the final ".")
+2. **Update Your Domain Registrar**
+   - Log in to your domain provider (e.g., Cloudflare, Infomaniak, GoDaddy)
+   - Navigate to DNS settings/management
+   - Replace the existing name servers with the 4 AWS name servers
+   - **Important:** Remove the trailing dot (.) from each name server when entering them
 
-Once done, your github actions should succed within 10 min for terraform to validate the certificate.
-
-Tho DNS propagation can take more time, if the actions fails, rerun the job after some time, the certificate should be quickly validated.
+3. **Wait for DNS Propagation & Certificate Validation**
+   - GitHub Actions will complete successfully once the SSL certificate is validated (~10 minutes)
+   - DNS propagation may take longer (up to 48 hours in some cases)
+   - If the workflow fails, wait a bit and re-run the job — the certificate should validate quickly once DNS propagates
 
 ---
 
-Your portfolio website will then be accessible with https under your own domain.
+Once complete, your portfolio will be accessible via HTTPS at your custom domain.
 
 ## Author
 
