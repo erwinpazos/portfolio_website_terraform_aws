@@ -1,4 +1,4 @@
-output "s3_bucket_name" {
+﻿output "s3_bucket_name" {
   description = "The name of the S3 bucket"
   value       = aws_s3_bucket.portfolio_bucket.id
 }
@@ -30,7 +30,7 @@ output "domain_name" {
 
 output "route53_zone_id" {
   description = "The Route 53 hosted zone ID"
-  value       = var.domain_name != "" ? (var.create_route53_zone ? aws_route53_zone.main[0].zone_id : data.aws_route53_zone.existing[0].zone_id) : null
+  value       = var.domain_name != "" ? data.aws_route53_zone.main[0].zone_id : null
 }
 
 output "certificate_arn" {
